@@ -106,6 +106,10 @@
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
+/* Backdrop blur over a scrubbing video recomposites every frame; phones get a denser tint instead. */
+@media (max-width: 767px) {
+  .hero-card { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(51 58 56 / 0.62); }
+}
 .scroll-cue { animation: cue 2.4s cubic-bezier(.6, 0, .4, 1) infinite; }
 
 /* ---------- Scroll reveal (class toggled by App's IntersectionObserver) ---------- */

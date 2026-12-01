@@ -44,7 +44,14 @@ Scrubbing needs frequent keyframes, or seeking stutters. Audio is stripped. Sour
 ffmpeg -i SRC -an -vf scale=1280:-2 -c:v libx264 -preset slow -crf 25 -g 1 -pix_fmt yuv420p -movflags +faststart public/videos/cafe-hero.mp4
 ffmpeg -i SRC -an -vf scale=1280:-2 -c:v libvpx-vp9 -crf 42 -b:v 0 -g 4 -row-mt 1 public/videos/cafe-hero.webm
 ffmpeg -i SRC -frames:v 1 -vf scale=1280:-2 -c:v libwebp -quality 72 public/images/cafe-video-poster.webp
-ffmpeg -i SRC -frames:v 1 -vf crop=608:1080,scale=540:-2 -c:v libwebp -quality 72 public/images/cafe-video-poster-mobile.webp
+```
+
+Portrait screens (`orientation: portrait`) use the vertical cut, `../logo/Sandwich_layers_floating_in_air_06b9de91_1080p.mp4` (VSRC). Scrubbing draws its frames on a canvas. Keep `FRAME_COUNT` in `ScrollVideoHero.jsx` equal to the number of frames:
+
+```bash
+ffmpeg -i VSRC -vf scale=720:-2 -c:v libwebp -quality 68 -start_number 0 public/frames/portrait/%03d.webp
+ffmpeg -i VSRC -an -vf scale=720:-2 -c:v libx264 -preset slow -crf 26 -g 1 -pix_fmt yuv420p -movflags +faststart public/videos/cafe-hero-portrait.mp4
+ffmpeg -i VSRC -frames:v 1 -vf scale=720:-2 -c:v libwebp -quality 72 public/images/cafe-video-poster-mobile.webp
 ```
 
 Photos: `node scripts/images.mjs` (WebP + 480px variants).

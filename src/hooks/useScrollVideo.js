@@ -17,6 +17,7 @@ export function getRangeProgress(progress, start, end) {
  *
  * With `scrub: false` the video is left alone (reduced motion / low-power fallback),
  * but `onFrame` still runs so the overlay content keeps following the scroll.
+ * `videoRef` may point at nothing (e.g. a canvas frame sequence drawn from `onFrame`).
  */
 export function useScrollVideo({ containerRef, videoRef, onFrame, scrub = true, ease = 0.12 }) {
   const onFrameRef = useRef(onFrame)
@@ -45,7 +46,12 @@ export function useScrollVideo({ containerRef, videoRef, onFrame, scrub = true, 
       if (scrub && Number.isFinite(video.duration) && !video.seeking) {
         // Stop just short of the end: some browsers paint a blank frame at exactly `duration`.
         const time = current * Math.max(video.duration - 0.05, 0)
-        if (Math.abs(video.currentTime - time) > 0.005) video.currentTime = time
+        // Skip sub-frame seeks (~30fps): each one is a full decode for an identical picture.
+        if (Math.abs(video.currentTime - time) > 0.03) {
+          // All-keyframe encode, so fastSeek (Safari/Firefox) lands on the exact frame, faster.
+          if (video.fastSeek) video.fastSeek(time)
+          else video.currentTime = time
+        }
       }
       raf = current === target ? 0 : requestAnimationFrame(tick)
     }
@@ -77,13 +83,13 @@ export function useScrollVideo({ containerRef, videoRef, onFrame, scrub = true, 
 
     window.addEventListener('scroll', update, { passive: true })
     window.addEventListener('resize', onResize)
-    video.addEventListener('loadedmetadata', update)
-    video.addEventListener('seeked', update)
+    video?.addEventListener('loadedmetadata', update)
+    video?.addEventListener('seeked', update)
     return () => {
       window.removeEventListener('scroll', update)
       window.removeEventListener('resize', onResize)
-      video.removeEventListener('loadedmetadata', update)
-      video.removeEventListener('seeked', update)
+      video?.removeEventListener('loadedmetadata', update)
+      video?.removeEventListener('seeked', update)
       cancelAnimationFrame(raf)
       clearTimeout(resizeTimer)
     }

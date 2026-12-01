@@ -34,20 +34,89 @@ const isLowPower = () => {
   return Boolean(n.connection?.saveData) || n.deviceMemory <= 2 || n.hardwareConcurrency <= 2
 }
 
+// Portrait (taller than wide) gets the vertical cut; landscape gets the horizontal video.
+const PORTRAIT = '(orientation: portrait)'
+// Portrait scrubbing draws pre-extracted frames to a canvas: no video decode or seek, so no lag.
+// Regenerate with the ffmpeg commands in README.md if the vertical video changes.
+const FRAME_COUNT = 94
+const frameSrc = (i) => `/frames/portrait/${String(i).padStart(3, '0')}.webp`
+const POSTER = { portrait: '/images/cafe-video-poster-mobile.webp', landscape: '/images/cafe-video-poster.webp' }
+
 export default function ScrollVideoHero() {
+  const [portrait, setPortrait] = useState(() => window.matchMedia(PORTRAIT).matches)
+  useEffect(() => {
+    const mq = window.matchMedia(PORTRAIT)
+    const onChange = () => setPortrait(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+  // Remount on rotation so the scroll hook binds to the new media element.
+  return <Hero key={portrait ? 'portrait' : 'landscape'} portrait={portrait} />
+}
+
+/** Draws `img` scaled to cover the canvas (like object-fit: cover). */
+function paintCover(ctx, img, alpha) {
+  if (!img?.complete || !img.naturalWidth) return
+  const { width: w, height: h } = ctx.canvas
+  const s = Math.max(w / img.naturalWidth, h / img.naturalHeight)
+  const dw = img.naturalWidth * s
+  const dh = img.naturalHeight * s
+  ctx.globalAlpha = alpha
+  ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh)
+}
+
+function Hero({ portrait }) {
   const containerRef = useRef(null)
   const videoRef = useRef(null)
+  const canvasRef = useRef(null)
+  const framesRef = useRef([])
+  const lastProgress = useRef(0)
   const stageRefs = useRef([])
   const endFadeRef = useRef(null)
   const reducedMotion = useReducedMotion()
   const [lowPower] = useState(isLowPower)
-  const [mobile] = useState(() => window.matchMedia('(max-width: 767px)').matches)
+  const [touch] = useState(() => window.matchMedia('(pointer: coarse)').matches)
   const scrub = !reducedMotion && !lowPower
   const autoLoop = lowPower && !reducedMotion
+  const frames = portrait && scrub // canvas sequence instead of <video>
+
+  // Blends the two nearest frames so 94 frames read as continuous motion.
+  const drawFrames = (p) => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    const w = Math.round(canvas.clientWidth * dpr)
+    const h = Math.round(canvas.clientHeight * dpr)
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h }
+    const f = p * (FRAME_COUNT - 1)
+    const i = Math.floor(f)
+    const ctx = canvas.getContext('2d')
+    paintCover(ctx, framesRef.current[i], 1)
+    if (f - i > 0.01) paintCover(ctx, framesRef.current[i + 1], f - i)
+  }
+
+  useEffect(() => {
+    if (!frames) return
+    const imgs = Array.from({ length: FRAME_COUNT }, (_, i) => {
+      const img = new Image()
+      img.decoding = 'async'
+      // Repaint if the frame now on screen just arrived.
+      img.onload = () => {
+        if (Math.abs(i - lastProgress.current * (FRAME_COUNT - 1)) < 1.5) drawFrames(lastProgress.current)
+      }
+      img.src = frameSrc(i)
+      return img
+    })
+    framesRef.current = imgs
+    return () => imgs.forEach((img) => { img.onload = null })
+  }, [frames]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Runs every eased frame — writes styles directly, no React state.
   const onFrame = (p) => {
-    const shift = window.innerWidth < 768 ? 12 : 28
+    lastProgress.current = p
+    if (frames) drawFrames(p)
+    const small = window.innerWidth < 768
+    const shift = small ? 12 : 28
     STAGES.forEach(({ range: [a, b, c, d] }, i) => {
       const el = stageRefs.current[i]
       const enter = getRangeProgress(p, a, b)
@@ -60,18 +129,20 @@ export default function ScrollVideoHero() {
         el.style.filter = ''
       } else {
         el.style.transform = `translate3d(0, ${(1 - enter - exit) * shift}px, 0)`
-        el.style.filter = opacity > 0.98 ? 'none' : `blur(${(1 - opacity) * 6}px)`
+        // Animated blur re-rasterises the text every frame; too costly on phones.
+        el.style.filter = small || opacity > 0.98 ? 'none' : `blur(${(1 - opacity) * 6}px)`
       }
     })
     const end = getRangeProgress(p, ...END_FADE)
     endFadeRef.current.style.opacity = end
-    videoRef.current.style.opacity = 1 - end * 0.3
+    ;(canvasRef.current || videoRef.current).style.opacity = 1 - end * 0.3
   }
 
-  useScrollVideo({ containerRef, videoRef, onFrame, scrub, ease: reducedMotion ? 1 : 0.12 })
+  useScrollVideo({ containerRef, videoRef, onFrame, scrub: scrub && !frames, ease: reducedMotion ? 1 : 0.12 })
 
   useEffect(() => {
     const video = videoRef.current
+    if (!video) return
     if (autoLoop) video.play().catch(() => {})
     else if (!scrub) {
       video.pause()
@@ -82,20 +153,36 @@ export default function ScrollVideoHero() {
   return (
     <section id="home" ref={containerRef} aria-label="Welcome" className="relative h-[300vh] bg-charcoal md:h-[450vh]">
       <div className="sticky top-0 h-dvh overflow-hidden">
-        <video
-          ref={videoRef}
-          className="absolute inset-0 h-full w-full object-cover"
-          muted
-          playsInline
-          loop={autoLoop}
-          preload={scrub || autoLoop ? 'auto' : 'metadata'}
-          poster={mobile ? '/images/cafe-video-poster-mobile.webp' : '/images/cafe-video-poster.webp'}
-          aria-label="Cinematic animation of a sandwich assembling layer by layer"
-        >
-          {/* Phones get the all-keyframe MP4 first: every seek is instant, no VP9 inter-frame decode. */}
-          {!mobile && <source src="/videos/cafe-hero.webm" type="video/webm" />}
-          <source src="/videos/cafe-hero.mp4" type="video/mp4" />
-        </video>
+        {frames ? (
+          <canvas
+            ref={canvasRef}
+            className="absolute inset-0 h-full w-full bg-cover bg-center"
+            style={{ backgroundImage: `url(${POSTER.portrait})` }}
+            role="img"
+            aria-label="Cinematic animation of a sandwich assembling layer by layer"
+          />
+        ) : (
+          <video
+            ref={videoRef}
+            className="absolute inset-0 h-full w-full object-cover"
+            muted
+            playsInline
+            loop={autoLoop}
+            preload={scrub || autoLoop ? 'auto' : 'metadata'}
+            poster={portrait ? POSTER.portrait : POSTER.landscape}
+            aria-label="Cinematic animation of a sandwich assembling layer by layer"
+          >
+            {portrait ? (
+              <source src="/videos/cafe-hero-portrait.mp4" type="video/mp4" />
+            ) : (
+              <>
+                {/* Touch devices get the all-keyframe MP4 first: every seek is instant, no VP9 inter-frame decode. */}
+                {!touch && <source src="/videos/cafe-hero.webm" type="video/webm" />}
+                <source src="/videos/cafe-hero.mp4" type="video/mp4" />
+              </>
+            )}
+          </video>
+        )}
         <div className="hero-shade absolute inset-0" aria-hidden="true" />
         <div ref={endFadeRef} className="hero-end absolute inset-0 opacity-0" aria-hidden="true" />
 
