@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { TESTIMONIALS } from '../data/testimonials'
 import { Arrow, Eyebrow, Heading } from './ui'
+import Sticker from './Stickers'
 
 function Stars({ rating }) {
   return (
@@ -22,7 +23,8 @@ export default function TestimonialsSection() {
   }
 
   return (
-    <section aria-labelledby="testimonials-title" className="overflow-hidden bg-blue py-24 lg:py-32">
+    <section aria-labelledby="testimonials-title" className="relative overflow-hidden bg-blue py-24 lg:py-32">
+      <Sticker name="latte" className="right-[28%] top-12 hidden w-24 rotate-[-12deg] md:block" />
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
@@ -34,10 +36,12 @@ export default function TestimonialsSection() {
             <button onClick={() => scroll(1)} className="grid h-12 w-12 place-items-center rounded-full border border-slate/30 text-slate transition-colors hover:bg-white" aria-label="Next reviews"><Arrow /></button>
           </div>
         </div>
-        <ul ref={list} className="-mx-5 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth px-5 pb-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
+        {/* py padding leaves room for the tape and tilt inside the scroll clip */}
+        <ul ref={list} className="scatter -mx-5 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth px-5 pb-6 pt-6 [scrollbar-width:none] sm:mx-0 sm:px-2">
           {TESTIMONIALS.map((t, i) => (
-            <li key={i} className="w-[85%] shrink-0 snap-start sm:w-[calc(50%-10px)] lg:w-[calc(33.333%-14px)]">
-              <figure className="flex h-full flex-col rounded-2xl bg-white p-7">
+            <li key={i} className="relative w-[85%] shrink-0 snap-start sm:w-[calc(50%-10px)] lg:w-[calc(33.333%-14px)]">
+              <span className={`tape ${i % 2 ? 'tape-blue' : ''}`} aria-hidden="true" />
+              <figure className="flex h-full flex-col rounded-sm bg-white p-7 shadow-[0_14px_30px_-20px_rgb(48_75_91/0.6)]">
                 <div className="flex items-center justify-between gap-3">
                   <Stars rating={t.rating} />
                   {t.sample && <span className="rounded-full bg-pale px-3 py-1 text-[0.6rem] uppercase tracking-widest text-slate/70">Sample review</span>}

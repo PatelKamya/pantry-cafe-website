@@ -1,4 +1,5 @@
 import { Button, Eyebrow, Img } from './ui'
+import Sticker from './Stickers'
 
 const HEADLINE = [['More', 'than', 'food.'], ["It's", 'a', 'feeling.']]
 
@@ -39,8 +40,14 @@ export default function AboutSection() {
               className="aspect-[4/3] w-full rounded-xl object-cover" />
           </figure>
           <SpinningBadge />
-          <p data-reveal className="reveal absolute bottom-[38%] right-[44%] rotate-[-4deg] rounded-sm bg-oat px-4 py-2 text-[0.6rem] font-semibold uppercase tracking-[0.3em] text-slate shadow-md sm:text-[0.65rem]" style={{ transitionDelay: '0.6s' }}>
-            Est. in Mumbai
+          <Sticker name="chalkboard" className="bottom-0 left-0 hidden w-28 rotate-[-8deg] sm:block lg:w-36" />
+          <p data-reveal className="reveal absolute bottom-[38%] right-[44%] rotate-[-6deg] drop-shadow-[0_6px_8px_rgb(48_75_91/0.3)]" style={{ transitionDelay: '0.6s' }}>
+            {/* string loops off the tag's hole */}
+            <svg viewBox="0 0 40 30" className="absolute -left-7 -top-4 h-8 w-10 text-taupe" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true"><path d="M38 22C20 26 4 18 6 8s16-6 14 4" /></svg>
+            <span className="tag">
+              <span className="block font-hand text-lg leading-none text-slate">Made with love in</span>
+              <span className="block text-[0.6rem] font-semibold uppercase tracking-[0.3em] text-slate sm:text-[0.65rem]">Mumbai</span>
+            </span>
           </p>
         </div>
 
@@ -81,10 +88,12 @@ export default function AboutSection() {
             ))}
           </ul>
 
-          <blockquote data-reveal className="reveal relative mt-12 pl-8 font-serif text-2xl italic leading-snug text-slate sm:text-[1.9rem]">
-            <span className="absolute -left-1 -top-6 font-serif text-8xl not-italic leading-none text-blue/70" aria-hidden="true">“</span>
+          {/* Taped-up handwritten note */}
+          <blockquote data-reveal className="reveal relative mt-14 max-w-lg rotate-[-1.5deg] bg-white px-8 pb-6 pt-8 font-hand text-[1.9rem] leading-tight text-slate shadow-[0_18px_40px_-22px_rgb(48_75_91/0.55)] sm:text-[2.2rem]">
+            <span className="tape tape-blue" aria-hidden="true" />
+            <Sticker name="latte" className="-bottom-10 right-0 w-20 rotate-[10deg] sm:w-24" />
             If you're in a hurry, relax. Time is your friend when you're at the Pantry.
-            <footer className="mt-4 flex items-center gap-3 font-sans text-xs not-italic uppercase tracking-[0.25em] text-slate/60">
+            <footer className="mt-4 flex items-center gap-3 font-sans text-xs uppercase tracking-[0.25em] text-slate/60">
               <span className="h-px w-8 bg-terracotta" />from our café wall
             </footer>
           </blockquote>

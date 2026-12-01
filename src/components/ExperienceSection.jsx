@@ -1,4 +1,5 @@
 import { Eyebrow, Heading, Img } from './ui'
+import Sticker from './Stickers'
 
 const EXPERIENCES = [
   { title: 'Bowls, built to order', text: 'Grains, greens and good things layered fresh for every order.',
@@ -13,7 +14,9 @@ const EXPERIENCES = [
 
 export default function ExperienceSection() {
   return (
-    <section id="experience" aria-labelledby="experience-title" className="bg-white py-24 lg:py-32">
+    <section id="experience" aria-labelledby="experience-title" className="relative overflow-hidden bg-white py-24 lg:py-32">
+      <Sticker name="vase" className="right-[12%] top-16 hidden w-32 rotate-[6deg] lg:block" />
+      <Sticker name="cake" className="bottom-10 right-8 hidden w-28 rotate-[-8deg] xl:block" />
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="mb-14 max-w-2xl">
           <Eyebrow>The Pantry experience</Eyebrow>

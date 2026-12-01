@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { CONTACT, LINKS, ext } from '../data/site'
 import { Button, Eyebrow, Heading } from './ui'
+import Sticker from './Stickers'
 
 const todayISO = () => {
   const d = new Date()
@@ -51,7 +52,11 @@ export default function ReservationSection() {
   }
 
   return (
-    <section id="reserve" aria-labelledby="reserve-title" className="tiles py-24 lg:py-32">
+    <section id="reserve" aria-labelledby="reserve-title" className="tiles relative overflow-hidden py-24 lg:py-32">
+      <Sticker name="chair" className="left-[9%] top-[52%] hidden w-44 rotate-[-4deg] lg:block" />
+      <p aria-hidden="true" className="absolute left-[18%] top-[47%] hidden rotate-[-6deg] font-hand text-2xl text-terracotta lg:block">your seat's waiting ♡</p>
+      <Sticker name="sugar" className="left-[24%] top-[60%] hidden w-24 rotate-[10deg] lg:block" />
+      <Sticker name="latte" className="right-4 top-6 hidden w-24 rotate-[18deg] md:block" />
       <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-5 lg:pt-6">
           <Eyebrow>Reservations</Eyebrow>

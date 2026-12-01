@@ -1,5 +1,6 @@
 import { CONTACT, LINKS, NAV, menuHref, ext } from '../data/site'
 import { FacebookIcon, InstagramIcon, Tbc, WhatsAppIcon } from './ui'
+import Sticker from './Stickers'
 
 const YEAR = new Date().getFullYear()
 const SOCIALS = [
@@ -14,7 +15,9 @@ function FooterHeading({ children }) {
 
 export default function Footer() {
   return (
-    <footer className="bg-slate text-white/75">
+    <footer className="relative bg-slate text-white/75">
+      <Sticker name="moka" className="-top-12 right-[10%] w-20 rotate-[8deg] sm:w-24" />
+      <Sticker name="flower" className="-top-8 right-[calc(10%+5.5rem)] hidden w-14 rotate-[-16deg] sm:block" />
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-8 md:grid-cols-2 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <img src="/images/logo.png" alt="The Pantry café" width="80" height="80" loading="lazy" className="h-20 w-20 rounded-full" />
