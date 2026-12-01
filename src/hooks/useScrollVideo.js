@@ -40,7 +40,9 @@ export function useScrollVideo({ containerRef, videoRef, onFrame, scrub = true, 
       onFrameRef.current(current)
 
       // duration is NaN until metadata loads; the loadedmetadata listener re-runs this.
-      if (scrub && Number.isFinite(video.duration)) {
+      // Never queue a seek on top of a pending one: phones decode slower than rAF, and stacked
+      // seeks cancel each other so no frame ever paints. The 'seeked' listener catches up.
+      if (scrub && Number.isFinite(video.duration) && !video.seeking) {
         // Stop just short of the end: some browsers paint a blank frame at exactly `duration`.
         const time = current * Math.max(video.duration - 0.05, 0)
         if (Math.abs(video.currentTime - time) > 0.005) video.currentTime = time
@@ -52,7 +54,11 @@ export function useScrollVideo({ containerRef, videoRef, onFrame, scrub = true, 
       target = readTarget()
       if (!raf) raf = requestAnimationFrame(tick)
     }
+    let lastWidth = window.innerWidth
     const onResize = () => {
+      // Mobile URL bar show/hide fires height-only resizes mid-scroll; re-measuring then makes progress jump.
+      if (window.innerWidth === lastWidth) return
+      lastWidth = window.innerWidth
       clearTimeout(resizeTimer)
       resizeTimer = setTimeout(() => { measure(); update() }, 150)
     }
@@ -72,10 +78,12 @@ export function useScrollVideo({ containerRef, videoRef, onFrame, scrub = true, 
     window.addEventListener('scroll', update, { passive: true })
     window.addEventListener('resize', onResize)
     video.addEventListener('loadedmetadata', update)
+    video.addEventListener('seeked', update)
     return () => {
       window.removeEventListener('scroll', update)
       window.removeEventListener('resize', onResize)
       video.removeEventListener('loadedmetadata', update)
+      video.removeEventListener('seeked', update)
       cancelAnimationFrame(raf)
       clearTimeout(resizeTimer)
     }

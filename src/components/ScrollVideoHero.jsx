@@ -81,7 +81,7 @@ export default function ScrollVideoHero() {
 
   return (
     <section id="home" ref={containerRef} aria-label="Welcome" className="relative h-[300vh] bg-charcoal md:h-[450vh]">
-      <div className="sticky top-0 h-screen overflow-hidden">
+      <div className="sticky top-0 h-dvh overflow-hidden">
         <video
           ref={videoRef}
           className="absolute inset-0 h-full w-full object-cover"
@@ -92,7 +92,8 @@ export default function ScrollVideoHero() {
           poster={mobile ? '/images/cafe-video-poster-mobile.webp' : '/images/cafe-video-poster.webp'}
           aria-label="Cinematic animation of a sandwich assembling layer by layer"
         >
-          <source src="/videos/cafe-hero.webm" type="video/webm" />
+          {/* Phones get the all-keyframe MP4 first: every seek is instant, no VP9 inter-frame decode. */}
+          {!mobile && <source src="/videos/cafe-hero.webm" type="video/webm" />}
           <source src="/videos/cafe-hero.mp4" type="video/mp4" />
         </video>
         <div className="hero-shade absolute inset-0" aria-hidden="true" />
