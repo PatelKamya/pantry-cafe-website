@@ -4,11 +4,16 @@ import { Button, InstagramIcon } from './ui'
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false)
+  const [onPage, setOnPage] = useState(false) // past the hero video, over the cream sections
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
-    // Only re-renders when the threshold is crossed, not on every scroll event.
-    const onScroll = () => setScrolled(window.scrollY > 24)
+    // Only re-renders when a threshold is crossed, not on every scroll event.
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24)
+      const hero = document.getElementById('home')
+      setOnPage(hero ? hero.getBoundingClientRect().bottom < 80 : true)
+    }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
@@ -23,19 +28,21 @@ export default function Header() {
   }, [open])
 
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 transition-[background-color,backdrop-filter,box-shadow] duration-700 ${scrolled ? 'bg-slate/80 shadow-[0_10px_30px_-15px_rgb(51_58_56/0.5)] backdrop-blur-md' : 'bg-transparent'}`}>
+    <header className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-700 ${onPage ? 'border-b border-slate/10 bg-cream/85 backdrop-blur-md' : 'border-b border-transparent'}`}>
+      {/* Over the video: an edgeless scrim that fades into the footage instead of a solid bar. */}
+      <div aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 -z-10 h-[160%] bg-gradient-to-b from-charcoal/60 via-charcoal/25 to-transparent transition-opacity duration-700 ${scrolled && !onPage ? 'opacity-100' : 'opacity-0'}`} />
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3 sm:px-8" aria-label="Main">
         <a href="#home" className="shrink-0" aria-label="The Pantry café — home">
           <img src="/images/logo.png" alt="The Pantry café" width="56" height="56" className={`rounded-full transition-all duration-500 ${scrolled ? 'h-11 w-11' : 'h-14 w-14'}`} />
         </a>
         <ul className="hidden items-center gap-9 lg:flex">
           {NAV.map(([label, href]) => (
-            <li key={href}><a href={href} className="relative text-sm text-white after:absolute after:-bottom-1 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-white after:transition-transform after:duration-500 hover:after:scale-x-100">{label}</a></li>
+            <li key={href}><a href={href} className={`relative text-sm transition-colors duration-500 after:absolute after:-bottom-1 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-500 hover:after:scale-x-100 ${onPage ? 'text-slate' : 'text-white'}`}>{label}</a></li>
           ))}
         </ul>
         <div className="flex items-center gap-3">
-          <div className="hidden sm:block"><Button href="#reserve" variant="light" className="!px-5">Reserve a Table</Button></div>
-          <button onClick={() => setOpen(true)} className="grid h-11 w-11 place-items-center rounded-full text-white lg:hidden" aria-label="Open menu" aria-expanded={open} aria-controls="mobile-menu">
+          <div className="hidden sm:block"><Button href="#reserve" variant={onPage ? 'solid' : 'light'} className="!px-5">Reserve a Table</Button></div>
+          <button onClick={() => setOpen(true)} className={`grid h-11 w-11 place-items-center rounded-full transition-colors duration-500 lg:hidden ${onPage ? 'text-slate' : 'text-white'}`} aria-label="Open menu" aria-expanded={open} aria-controls="mobile-menu">
             <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16" /></svg>
           </button>
         </div>
