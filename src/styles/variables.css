@@ -1,0 +1,15 @@
+/* The Pantry colour system — unchanged from the original site */
+@theme {
+  --color-blue: #A9D6E8;
+  --color-ice: #DCEEF5;
+  --color-pale: #EDF6F9;
+  --color-cream: #F8F8F3;
+  --color-slate: #304B5B;
+  --color-sage: #B6C5A5;
+  --color-oat: #E7DCCB;
+  --color-terracotta: #D9A58D;
+  --color-taupe: #C7B9A6;
+  --color-charcoal: #333A38;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+}
